@@ -1,12 +1,17 @@
 import React from "react";
-import { useTheme } from "./context/ThemeContext";
+import { useTheme,Theme } from "./context/ThemeContext";
+import Demo from "./components/Demo";
+import ThemeToggleButton from "./components/theme-toggle-button";
 const App = () => {
-  const { toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   return (
     <React.StrictMode>
-      <button onClick={toggleTheme}>Change Theme</button>
-      <h1 className="bg-red-100">💖 Hello World!</h1>
-      <p>Welcome to your Electron application.</p>
+      <div className="relative min-h-screen ">
+        <div className="absolute bottom-10 right-20">
+          <ThemeToggleButton value={theme} onClick={toggleTheme}/>
+        </div>
+        <Demo />
+      </div>
     </React.StrictMode>
   );
 }

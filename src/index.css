@@ -1,9 +1,91 @@
 @import "tailwindcss";
 @import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 
+:root {
+  --background: lab(2.75381% 0 0);
+  --foreground: lab(98.26% 0 0);
+  --black:#000;
+  --white:#fff;
+  --card: lab(7.78201% -.0000149012 0);
+  --card-foreground: lab(98.26% 0 0);
+  --popover: lab(7.78201% -.0000149012 0);
+  --popover-foreground: lab(98.26% 0 0);
+  --primary: lab(90.952% 0 -.0000119209);
+  --primary-foreground: lab(7.78201% -.0000149012 0);
+  --secondary: lab(15.204% 0 -.00000596046);
+  --secondary-foreground: lab(98.26% 0 0);
+  --muted: lab(15.204% 0 -.00000596046);
+  --muted-foreground: lab(66.128% -.0000298023 .0000119209);
+  --accent: lab(15.204% 0 -.00000596046);
+  --accent-foreground: lab(98.26% 0 0);
+  --destructive: lab(63.7053% 60.745 31.3109);
+  --border: lab(100% 0 0 / .1);
+  --input: lab(100% 0 0 / .15);
+  --ring: lab(48.496% 0 0);
+  --chart-1: lab(36.9089% 35.0961 -85.6872);
+  --chart-2: lab(66.9756% -58.27 19.5419);
+  --chart-3: lab(72.7183% 31.8672 97.9407);
+  --chart-4: lab(52.0183% 66.11 -78.2316);
+  --chart-5: lab(56.101% 79.4328 31.4532);
+  --sidebar: lab(7.78201% -.0000149012 0);
+  --sidebar-foreground: lab(98.26% 0 0);
+  --sidebar-primary: lab(36.9089% 35.0961 -85.6872);
+  --sidebar-primary-foreground: lab(98.26% 0 0);
+  --sidebar-accent: lab(15.204% 0 -.00000596046);
+  --sidebar-accent-foreground: lab(98.26% 0 0);
+  --sidebar-border: lab(100% 0 0 / .1);
+  --sidebar-ring: lab(48.496% 0 0);
+  --neutral-700: lab(27.036% 0 0);
+}
+
+
+/* --background: lab(100% 0 0);
+                --foreground: lab(2.75381% 0 0);
+                --card: lab(100% 0 0);
+                --card-foreground: lab(2.75381% 0 0);
+                --popover: lab(100% 0 0);
+                --popover-foreground: lab(2.75381% 0 0);
+                --primary: lab(7.78201% -.0000149012 0);
+                --primary-foreground: lab(98.26% 0 0);
+                --secondary: lab(96.52% -.0000298023 .0000119209);
+                --secondary-foreground: lab(7.78201% -.0000149012 0);
+                --muted: lab(96.52% -.0000298023 .0000119209);
+                --muted-foreground: lab(48.496% 0 0);
+                --accent: lab(96.52% -.0000298023 .0000119209);
+                --accent-foreground: lab(7.78201% -.0000149012 0);
+                --destructive: lab(48.4493% 77.4328 61.5452);
+                --border: lab(90.952% 0 -.0000119209);
+                --input: lab(90.952% 0 -.0000119209);
+                --ring: lab(66.128% -.0000298023 .0000119209);
+                --chart-1: lab(57.1026% 64.2584 89.8886);
+                --chart-2: lab(55.0223% -41.0774 -3.90277);
+                --chart-3: lab(30.372% -13.1853 -18.7887);
+                --chart-4: lab(80.1641% 16.6016 99.2089);
+                --chart-5: lab(72.7183% 31.8672 97.9407);
+                --sidebar: lab(98.26% 0 0);
+                --sidebar-foreground: lab(2.75381% 0 0);
+                --sidebar-primary: lab(7.78201% -.0000149012 0);
+                --sidebar-primary-foreground: lab(98.26% 0 0);
+                --sidebar-accent: lab(96.52% -.0000298023 .0000119209);
+                --sidebar-accent-foreground: lab(7.78201% -.0000149012 0);
+                --sidebar-border: lab(90.952% 0 -.0000119209);
+                --sidebar-ring: lab(66.128% -.0000298023 .0000119209); */
+
+
+
+
+
+@theme {
+  --color-background: var(--background);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-neutral-700: var(--neutral-700);
+  --color-black: var(--black);
+}
+
 html {
   font-family: "Roboto", sans-serif;
-  background-color: black;
+  background-color: var(--background);
   color: white;
 }
 
@@ -11,3 +93,9 @@ html.dark {
   background-color: white;
   color: black;
 }
+
+@utility theme-toggle-button {
+  @apply flex bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 border border-neutral-700 w-10 h-10 focus:outline-none inline-flex items-center justify-center 
+}
+
+/* inline-flex items-center justify-center   focus:ring-4 focus:ring-brand-subtle rounded-base w-10 h-10 focus:outline-none */
