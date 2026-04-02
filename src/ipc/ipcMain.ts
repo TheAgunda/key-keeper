@@ -9,8 +9,9 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
     ipcMain.on(CommunicationChannel.GET_RECORDS, async (event: Electron.IpcMainEvent, data: any) => {
         try {
             console.log(data);
-            const records = db.getAllRecords();
-            console.log(records);
+            const records = db.getRecords(1,data.category??[], 20, '');
+            // const records = db.getAllRecords();
+            // console.log(d);
             event.sender.send(CommunicationChannel.GET_RECORDS, records);
         } catch (error) {
             console.log(error);
@@ -19,7 +20,6 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
     ipcMain.on(CommunicationChannel.GET_CATEGORIES, async (event: Electron.IpcMainEvent, data: any) => {
         try {
             const records = db.getCategories();
-            console.log(records);
             event.sender.send(CommunicationChannel.GET_CATEGORIES, records);
         } catch (error) {
             console.log(error);

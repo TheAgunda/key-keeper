@@ -89,20 +89,43 @@ class DBManager {
         const stmt = this.db.prepare(selectSQL);
         return stmt.all(); // Return all record
     }
-    //FIXME search by query
-    getRecords(query: string | undefined, pageNumber: number, pageSize: number) {
-        console.log(query);
+    getRecords(pageNumber: number, category: string[], pageSize?: number, query?: string | undefined,) {
+        pageSize = pageSize ?? 10;
         const offset = (pageNumber - 1) * pageSize;
-        if (query !== undefined && query !== "") {
-            const selectSQL = 'SELECT id, PNO, FIRSTNAME, MIDDLENAME1, SURNAME, ARMYTYPE, EMAIL_ADDRESS FROM army_table WHERE PNO LIKE ? OR FIRSTNAME LIKE ? OR MIDDLENAME1 LIKE ? OR SURNAME LIKE ? OR EMAIL_ADDRESS LIKE ?  LIMIT ? OFFSET ?';
-            const stmt = this.db.prepare(selectSQL);
-            return stmt.all(`%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`, `%${query}%`, pageSize, offset); // Return all record
-        } else {
-            const selectSQL = 'SELECT id, PNO, FIRSTNAME, MIDDLENAME1, SURNAME, ARMYTYPE, EMAIL_ADDRESS FROM army_table LIMIT ? OFFSET ?';
-            const stmt = this.db.prepare(selectSQL);
-            return stmt.all(pageSize, offset); // Return all record
+        console.log(pageSize, offset, category);
+        const conditions: string[] = [];
+        const params: any[] = [];
+        if (query && query.trim() !== "") {
+            conditions.push(`
+                (title LIKE ? 
+                OR platform_name LIKE ? 
+                OR username LIKE ? 
+                OR hostname LIKE ?)
+                `);
+
+            const q = `%${query}%`;
+            params.push(q, q, q, q);
+        }
+        // 🏷️ Category filter
+        const filteredCategory = category?.filter(c => c !== "All");
+
+        if (filteredCategory && filteredCategory.length > 0) {
+            const placeholders = filteredCategory.map(() => "?").join(", ");
+            conditions.push(`category IN (${placeholders})`);
+            params.push(...filteredCategory);
         }
 
+        // 🧱 Build final SQL
+        let selectSQL = `SELECT * FROM ${PlatformPasswordsTableName}`;
+
+        if (conditions.length > 0) {
+            selectSQL += ` WHERE ${conditions.join(" AND ")}`;
+        }
+        selectSQL += ` LIMIT ? OFFSET ?`;
+        console.log(selectSQL);
+        params.push(pageSize, offset);
+        const stmt = this.db.prepare(selectSQL);
+        return stmt.all(...params);
     }
     getTotalRecords(query?: string | undefined) {
         if (query !== undefined && query !== "") {

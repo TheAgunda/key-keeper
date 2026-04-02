@@ -1,7 +1,9 @@
 import { useState, useEffect, use } from "react";
 import { Check, Trash2, Plus } from "lucide-react";
 import { PlatformPassword, AppRecord } from "../../types/global";
-
+type Filters = {
+    category: string[];
+};
 export default function Demo() {
     const initialState: AppRecord = {
         title: '',
@@ -17,16 +19,17 @@ export default function Demo() {
     }
     const [formInputs, setFormInputs] = useState<AppRecord>(initialState);
     const [categories, setCategories] = useState<string[]>([]);
-    const [filters, setFilters] = useState({
-        category: [],
-    })
+    const initialFilters: Filters = {
+        category: ["All"],
+    };
+    const [filters, setFilters] = useState(initialFilters)
 
     const [records, setRecords] = useState<AppRecord[]>([])
     const [tasks, setTasks] = useState<any[]>(() => {
         const saved = localStorage.getItem("tasks");
         return saved ? JSON.parse(saved) : [];
     });
-    const [input, setInput] = useState("");
+
     useEffect(() => {
         console.log("")
     }, [records])
@@ -39,10 +42,7 @@ export default function Demo() {
             const categoryList = data.map(item => item.category);
             setCategories(['All', ...categoryList]);
         })
-    }, []);
-    useEffect(() => {
-        console.log(categories);
-    }, [categories])
+    }, [filters.category]);
     // useEffect(() => {
 
     //     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -79,14 +79,13 @@ export default function Demo() {
     };
 
     const deleteTask = (id: number) => {
-        console.log(id)
         window.electronAPI.deleteRecord(id).then((data) => {
             setRecords(data);
         })
     };
 
-    const clearCompleted = () => {
-        setTasks(tasks.filter((task) => !task.completed));
+    const clearFilters = () => {
+        setFilters(initialFilters)
     };
 
     // const filteredTasks = tasks.filter((task) => {
@@ -145,7 +144,7 @@ export default function Demo() {
                             : null
                     }
                     {
-                        ["Database Access"].includes(formInputs.category) ?
+                        ["Database Access", "FTP / SFTP Access", "Server Access"].includes(formInputs.category) ?
                             <div className="grid grid-cols-2 gap-4">
                                 <input
                                     type="text"
@@ -156,7 +155,7 @@ export default function Demo() {
                                     className="text-xs bg-transparent outline-none border-b border-neutral-700 py-2 placeholder-white/70 focus:outline-none  focus:border-white"
                                 />
                                 <input
-                                    type="text"
+                                    type="number"
                                     placeholder="Port"
                                     value={formInputs.port}
                                     onChange={(e) => setFormInputs({ ...formInputs, port: parseInt(e.target.value) })}
@@ -167,7 +166,7 @@ export default function Demo() {
                             : null
                     }
                     {
-                        ["Website Accounts", "Database Access"].includes(formInputs.category) ?
+                        ["Website Accounts", "Database Access", "FTP / SFTP Access", "Server Access"].includes(formInputs.category) ?
                             <div className="grid grid-cols-2 gap-4">
                                 <input
                                     type="text"
@@ -209,26 +208,30 @@ export default function Demo() {
 
                 {/* Footer */}
                 <div className="flex justify-between items-center my-6 text-sm">
-
                     <div className="flex gap-2">
                         {categories.map((category) => (
                             <button
                                 key={category}
                                 onClick={() => {
-                                    if (filters.category.includes(category)) {
-                                        const restCategories = filters.category.filter((data) => data !== category)
-                                        setFilters({
-                                            ...filters,
-                                            category: restCategories
-                                        })
+                                    let updatedCategories = [...filters.category];
+                                    if (updatedCategories.includes(category)) {
+                                        updatedCategories = updatedCategories.filter(c => c !== category);
                                     } else {
-                                        setFilters({
-                                            ...filters,
-                                            category: [
-                                                ...filters.category, category
-                                            ]
-                                        })
+                                        updatedCategories.push(category);
                                     }
+                                    if (category !== "All") {
+                                        updatedCategories = updatedCategories.filter(c => c !== "All");
+                                    }
+                                    if (updatedCategories.length === 0) {
+                                        updatedCategories = ["All"];
+                                    }
+                                    if (updatedCategories.includes("All")) {
+                                        updatedCategories = ["All"];
+                                    }
+                                    setFilters({
+                                        ...filters,
+                                        category: updatedCategories
+                                    });
                                 }}
                                 className={`group inline-block flex-col lg:flex-row gap-1 lg:gap-2 border w-full px-4 py-1 md:px-2 md:py-2 hover:bg-secondary transition-all duration-300 cursor-pointer text-xs lg:items-center  font-body ${filters.category.includes(category)
                                     ? "bg-secondary text-white border-neutral-700"
@@ -238,19 +241,21 @@ export default function Demo() {
                                 {category}
                             </button>
                         ))}
+
                     </div>
                     <div>
-                        <span>{records.length} records</span>
                         <button
-                            onClick={clearCompleted}
-                            className="text-white/80 hover:text-white"
+                            onClick={clearFilters}
+                            className="group inline-block flex-col lg:flex-row gap-1 lg:gap-2 border w-full px-4 py-1 md:px-2 md:py-2 hover:bg-secondary transition-all duration-300 cursor-pointer text-xs lg:items-center  font-body bg-secondary text-white border-neutral-700"
                         >
-                            Clear Completed
+                            Clear
                         </button>
                     </div>
                 </div>
-                {/* Task List */}
-                <ul className="max-h-800 overflow-y-auto grid grid-cols-2 gap-3">
+                <span>{records.length} records</span>
+                {/* List */}
+                <ul className="max-h-800 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-3">
+
                     {records.map((record, index) => (
                         <>
                             <div className="group relative w-80 bg-secondary backdrop-blur-xl border border-neutral-700 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-5">
@@ -274,21 +279,21 @@ export default function Demo() {
                                 </a>
                                 {/* <div className="my-4 h-px bg-gray-200 bg-neutral-700">
                                 </div> */}
-                               
+
                                 <div className="space-y-2 text-sm">
-                                     {
-                                    ["Database Access"].includes(record.category) ?
-                                        <div className="flex items-center justify-between text-sm">
-                                            <span className="text-gray-500">Hostname/Port</span>
-                                            <span className="font-medium text-gray-100">
-                                                {record.hostname}:{record.port}
-                                            </span>
-                                        </div>
-                                        : null
-                                }
+                                    {
+                                        ["Database Access", "FTP / SFTP Access", "Server Access"].includes(record.category) ?
+                                            <div className="flex flex-col items-start justify-between ">
+                                                <span className="text-gray-400 text-xs">Hostname/Port</span>
+                                                <span className="font-medium text-gray-100 text-sm">
+                                                    {record.hostname}:{record.port}
+                                                </span>
+                                            </div>
+                                            : null
+                                    }
                                     {
                                         record.username && <div className="flex items-center justify-between">
-                                            <span className="text-gray-500">User Account</span>
+                                            <span className="text-gray-400 text-xs">User Account</span>
                                             <span className="font-medium text-gray-100">
                                                 {record.username}
                                             </span>
@@ -296,7 +301,7 @@ export default function Demo() {
                                     }
                                     {
                                         record.encrypted_password && <div className="flex items-center justify-between">
-                                            <span className="text-gray-500">Password</span>
+                                            <span className="text-gray-400 text-xs">Password</span>
                                             <span className="font-medium tracking-widest text-gray-100">
                                                 {record.encrypted_password}
                                             </span>
@@ -313,7 +318,6 @@ export default function Demo() {
                                         </p>
                                     </div>
                                 }
-
                                 <div className="flex justify-between mt-5">
                                     <span className="inline-flex items-center rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">
                                         {record.category}
