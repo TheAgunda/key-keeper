@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     deleteRecord: (data: number) => sendAndReceive(CommunicationChannel.DELETE_RECORD, data),
 
     getCategories:(data:any) => sendAndReceive(CommunicationChannel.GET_CATEGORIES, data),
+
+    exportDB: () => ipcRenderer.invoke("export-db")
 });
 
 /** Define a function to send a message to the main process and await a response */

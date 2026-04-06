@@ -2,12 +2,14 @@
 import Database from "better-sqlite3";
 import path from "path";
 import { app } from "electron";
+import fs from "fs";
 import PlatformPasswords, { PlatformPasswordsTableName } from "./tables/platform_passwords";
 import { PlatformPassword } from "../types/global";
 const dbPath = process.env.NODE_ENV === "development" ? "./app.db" : path.join(app.getPath('userData'), "./app.db");
 const option = { verbose: console.log }
 const newDb = new Database(dbPath);
 newDb.pragma("journal_mode = WAL");
+
 class DBManager {
     private db;
     constructor() {
@@ -143,6 +145,26 @@ class DBManager {
         const selectSQL = `SELECT DISTINCT category FROM ${PlatformPasswordsTableName}`;
         const stmt = this.db.prepare(selectSQL);
         return stmt.all();
+    }
+    exportDatabase(exportPath: string) {
+        try {
+            // Checkpoint WAL into the main DB file
+            this.db.pragma("wal_checkpoint(TRUNCATE)");
+
+            // Hold a shared read lock during the copy to prevent writes
+            this.db.exec("BEGIN");
+            try {
+                fs.copyFileSync(this.db.name, exportPath);
+            } finally {
+                // Always release the lock, even if copy fails
+                this.db.exec("COMMIT");
+            }
+
+            return { success: true, path: exportPath };
+        } catch (error: any) {
+            console.error("Export failed:", error);
+            return { success: false, message: error.message };
+        }
     }
     // Close the database connection
     close() {

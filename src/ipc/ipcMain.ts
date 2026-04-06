@@ -1,5 +1,5 @@
-import { BrowserWindow, ipcMain } from "electron";
-
+import { BrowserWindow, ipcMain, dialog } from "electron";
+import path from "path";
 import { CommunicationChannel } from "../types/global";
 import DBManager from "../db-manager/index";
 const db = new DBManager();
@@ -9,7 +9,7 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
     ipcMain.on(CommunicationChannel.GET_RECORDS, async (event: Electron.IpcMainEvent, data: any) => {
         try {
             console.log(data);
-            const records = db.getRecords(1,data.category??[], 20, '');
+            const records = db.getRecords(1, data.category ?? [], 20, '');
             // const records = db.getAllRecords();
             // console.log(d);
             event.sender.send(CommunicationChannel.GET_RECORDS, records);
@@ -67,6 +67,26 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
             event.sender.send(CommunicationChannel.DELETE_RECORD, records);
         } catch (error) {
             console.log(error);
+        }
+    });
+
+    ipcMain.handle("export-db", async () => {
+        try {
+            console.log('export db');
+            const { canceled, filePath } = await dialog.showSaveDialog({
+                title: "Export Database",
+                defaultPath: `backup-${Date.now()}.db`,
+                filters: [{ name: "SQLite DB", extensions: ["db"] }]
+            });
+
+            if (canceled || !filePath) {
+                return { success: false, message: "Cancelled" };
+            }
+
+            return db.exportDatabase(filePath);
+
+        } catch (err: any) {
+            return { success: false, message: err.message };
         }
     });
 }

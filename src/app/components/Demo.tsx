@@ -1,6 +1,7 @@
 import { useState, useEffect, use } from "react";
 import { Check, Trash2, Plus } from "lucide-react";
 import { PlatformPassword, AppRecord } from "../../types/global";
+import toast from "react-hot-toast";
 type Filters = {
     category: string[];
 };
@@ -87,7 +88,14 @@ export default function Demo() {
     const clearFilters = () => {
         setFilters(initialFilters)
     };
-
+    async function exportDB() {
+        const res = await window.electronAPI.exportDB();
+        if (res.success) {
+            toast.success("Exported: " + res.path);
+        } else {
+            toast.error("Error: " + res.message);
+        }
+    }
     // const filteredTasks = tasks.filter((task) => {
     //     if (filter === "active") return !task.completed;
     //     if (filter === "completed") return task.completed;
@@ -102,6 +110,7 @@ export default function Demo() {
                 </h1>
                 {/* Input */}
                 <form className="flex flex-col gap-2 mb-6  " onSubmit={addTask}>
+                    <button onClick={exportDB}>export</button>
                     <input
                         type="text"
                         placeholder="Enter Title"

@@ -12,6 +12,7 @@ export interface IElectronAPI {
     deleteRecord: (id: number) => Promise<any>;
 
     getCategories: () => Promise<{ category: string }[]>;
+    exportDB: () => Promise<any>;
 
 }
 
