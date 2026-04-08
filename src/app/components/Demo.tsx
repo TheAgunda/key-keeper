@@ -89,13 +89,22 @@ export default function Demo() {
         setFilters(initialFilters)
     };
     async function exportDB() {
-        const res = await window.electronAPI.exportDB();
+        const res = await window.electronAPI.exportDatabase();
         if (res.success) {
             toast.success("Exported: " + res.path);
         } else {
             toast.error("Error: " + res.message);
         }
     }
+    async function importDB() {
+        const res = await window.electronAPI.importDatabase();
+        if (res.success) {
+            toast.success("Database imported successfully");
+        } else {
+            toast.error("Error: " + res.message);
+        }
+    }
+
     // const filteredTasks = tasks.filter((task) => {
     //     if (filter === "active") return !task.completed;
     //     if (filter === "completed") return task.completed;
@@ -111,6 +120,7 @@ export default function Demo() {
                 {/* Input */}
                 <form className="flex flex-col gap-2 mb-6  " onSubmit={addTask}>
                     <button onClick={exportDB}>export</button>
+                    <button onClick={importDB}>import</button>
                     <input
                         type="text"
                         placeholder="Enter Title"

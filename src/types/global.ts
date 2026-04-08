@@ -12,8 +12,8 @@ export interface IElectronAPI {
     deleteRecord: (id: number) => Promise<any>;
 
     getCategories: () => Promise<{ category: string }[]>;
-    exportDB: () => Promise<any>;
-
+    exportDatabase: () => Promise<any>;
+    importDatabase: () => Promise<any>;
 }
 
 export enum CommunicationChannel {
@@ -25,6 +25,9 @@ export enum CommunicationChannel {
     UPDATE_RECORD = "update-record",
 
     GET_CATEGORIES = "get-categories",
+
+    EXPORT_DATABASE = "export-database",
+    IMPORT_DATABASE = "import-database"
 }
 
 export interface AppRecord {

@@ -1,8 +1,10 @@
-import { BrowserWindow, ipcMain, dialog } from "electron";
+import { BrowserWindow, ipcMain, dialog, app } from "electron";
 import path from "path";
+import fs from "fs";
 import { CommunicationChannel } from "../types/global";
+import Database from "better-sqlite3";
 import DBManager from "../db-manager/index";
-const db = new DBManager();
+const db = DBManager;
 db.createTable();
 export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
 
@@ -70,7 +72,11 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
         }
     });
 
-    ipcMain.handle("export-db", async () => {
+
+    /*******
+     * Export database handler
+     */
+    ipcMain.handle(CommunicationChannel.EXPORT_DATABASE, async () => {
         try {
             console.log('export db');
             const { canceled, filePath } = await dialog.showSaveDialog({
@@ -85,6 +91,35 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
 
             return db.exportDatabase(filePath);
 
+        } catch (err: any) {
+            return { success: false, message: err.message };
+        }
+    });
+
+    /***
+     * Import database handler
+     */
+    ipcMain.handle(CommunicationChannel.IMPORT_DATABASE, async () => {
+        try {
+            console.log('import db');
+
+            const { canceled, filePaths } = await dialog.showOpenDialog({
+                title: "Import Database",
+                properties: ["openFile"],
+                filters: [{ name: "SQLite DB", extensions: ["db"] }]
+            });
+
+            if (canceled || !filePaths || filePaths.length === 0) {
+                return { success: false, message: "Cancelled" };
+            }
+
+            const importPath = filePaths[0];
+            const dbPath = DBManager.getPath();
+            DBManager.close();
+            fs.copyFileSync(importPath, dbPath);
+            DBManager.reload();
+            // Close current DB connection first
+            return { success: true, message: "Database imported successfully" };
         } catch (err: any) {
             return { success: false, message: err.message };
         }
