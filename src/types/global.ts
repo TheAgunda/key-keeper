@@ -8,7 +8,7 @@ export interface IElectronAPI {
 
     //Final Channel
     getRecords: (data: any) => Promise<AppRecord[]>;
-    storeRecord: (data: PlatformPassword) => Promise<any>;
+    storeRecord: (data: AppRecord) => Promise<any>;
     deleteRecord: (id: number) => Promise<any>;
 
     getCategories: () => Promise<{ category: string }[]>;
@@ -31,6 +31,7 @@ export enum CommunicationChannel {
 }
 
 export interface AppRecord {
+    id: number;
     title: string;
     notes: string;
     platform_name: string;
@@ -41,21 +42,23 @@ export interface AppRecord {
     is_favorite: number;
     hostname: string;
     port: number;
+    created_at: string;
+    updated_at: string;
 }
 
-export interface PlatformPassword {
-    id?: number;
-    title: string;
-    notes: string;
-    platform_name: string;
-    website_url: string;
-    username: string;
-    encrypted_password: string;
-    category: string;
-    is_favorite: number;
-    created_at?: string;
-    updated_at?: string;
-}
+// export interface PlatformPassword {
+//     id?: number;
+//     title: string;
+//     notes: string;
+//     platform_name: string;
+//     website_url: string;
+//     username: string;
+//     encrypted_password: string;
+//     category: string;
+//     is_favorite: number;
+//     created_at?: string;
+//     updated_at?: string;
+// }
 
 
 

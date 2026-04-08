@@ -1,12 +1,13 @@
-import { useState, useEffect, use } from "react";
-import { Check, Trash2, Plus } from "lucide-react";
-import { PlatformPassword, AppRecord } from "../../types/global";
+import { useState, useEffect } from "react";
+import { Trash2, Plus } from "lucide-react";
+import { AppRecord } from "../../types/global";
 import toast from "react-hot-toast";
 type Filters = {
     category: string[];
 };
-export default function Demo() {
+export default function KeyKeeper() {
     const initialState: AppRecord = {
+        id: 0,
         title: '',
         notes: '',
         platform_name: '',
@@ -16,7 +17,9 @@ export default function Demo() {
         category: '',
         is_favorite: 0,
         hostname: '',
-        port: 0
+        port: 0,
+        created_at: '',
+        updated_at: ''
     }
     const [formInputs, setFormInputs] = useState<AppRecord>(initialState);
     const [categories, setCategories] = useState<string[]>([]);

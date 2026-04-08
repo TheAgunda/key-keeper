@@ -3,8 +3,8 @@ import Database from "better-sqlite3";
 import path from "path";
 import { app } from "electron";
 import fs from "fs";
+import { AppRecord } from "../types/global";
 import PlatformPasswords, { PlatformPasswordsTableName } from "./tables/platform_passwords";
-import { PlatformPassword } from "../types/global";
 class DBManager {
     private static instance: DBManager;
     private db: Database.Database | null = null;
@@ -65,7 +65,7 @@ class DBManager {
 
     // Create a new record @id, id, created_at,  updated_at @created_at,
     //  @updated_at
-    createRecord(data: PlatformPassword) {
+    createRecord(data: AppRecord) {
         const db = this.getDB();
         const insertSQL = `INSERT INTO ${PlatformPasswordsTableName} (
                                 title,

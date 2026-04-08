@@ -1,8 +1,6 @@
-import { BrowserWindow, ipcMain, dialog, app } from "electron";
-import path from "path";
+import { BrowserWindow, ipcMain, dialog } from "electron";
 import fs from "fs";
 import { CommunicationChannel } from "../types/global";
-import Database from "better-sqlite3";
 import DBManager from "../db-manager/index";
 const db = DBManager;
 db.createTable();
@@ -12,8 +10,6 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
         try {
             console.log(data);
             const records = db.getRecords(1, data.category ?? [], 20, '');
-            // const records = db.getAllRecords();
-            // console.log(d);
             event.sender.send(CommunicationChannel.GET_RECORDS, records);
         } catch (error) {
             console.log(error);
@@ -40,13 +36,8 @@ export function registerAppMainIpcHandlers(mainWindow: BrowserWindow) {
     });
     ipcMain.on(CommunicationChannel.STORE_RECORD, async (event: Electron.IpcMainEvent, data: any) => {
         try {
-            console.log(data);
-            const getAllRecords = db.getAllRecords();
-            console.log(getAllRecords)
-            const records = db.createRecord(data);
-            console.log("TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT")
-            console.log(records);
-            event.sender.send(CommunicationChannel.GET_RECORDS, records);
+            const record = db.createRecord(data);
+            event.sender.send(CommunicationChannel.GET_RECORDS, record);
         } catch (error) {
             console.log(error);
         }

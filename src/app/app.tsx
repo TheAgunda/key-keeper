@@ -1,6 +1,6 @@
 import React from "react";
 import { useTheme } from "./context/ThemeContext";
-import Demo from "./components/Demo";
+import KeyKeeper from "./components/KeyKeeper";
 import ThemeToggleButton from "./components/theme-toggle-button";
 import { Toaster } from "react-hot-toast";
 const App = () => {
@@ -21,7 +21,7 @@ const App = () => {
         <div className="absolute bottom-10 right-20">
           <ThemeToggleButton value={theme} onClick={toggleTheme} />
         </div>
-        <Demo />
+        <KeyKeeper />
       </div>
     </React.StrictMode>
   );

@@ -1,7 +1,7 @@
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
 import { ipcRenderer, contextBridge } from "electron";
-import { CommunicationChannel, PlatformPassword } from "./types/global";
+import { AppRecord, CommunicationChannel } from "./types/global";
 window.addEventListener("DOMContentLoaded", () => {
     const replaceText = (selector: string, text: string) => {
         const element = document.getElementById(selector);
@@ -15,7 +15,7 @@ window.addEventListener("DOMContentLoaded", () => {
 
 contextBridge.exposeInMainWorld('electronAPI', {
     getRecords: (data: any) => sendAndReceive(CommunicationChannel.GET_RECORDS, data),
-    storeRecord: (data: PlatformPassword) => sendAndReceive(CommunicationChannel.STORE_RECORD, data),
+    storeRecord: (data: AppRecord) => sendAndReceive(CommunicationChannel.STORE_RECORD, data),
     deleteRecord: (data: number) => sendAndReceive(CommunicationChannel.DELETE_RECORD, data),
 
     getCategories: (data: any) => sendAndReceive(CommunicationChannel.GET_CATEGORIES, data),
